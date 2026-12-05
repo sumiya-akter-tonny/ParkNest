@@ -1,0 +1,16 @@
+ParkNest/
+├── backend/
+│   ├── auth.js
+│   ├── db.js
+│   └── server.js
+├── database/
+│   └── schema.sql
+├── public/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
+├── .env.example
+├── .gitignore
+├── package.json
+├── README_BN.md
+└── PROJECT_STRUCTURE.txt
