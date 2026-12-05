@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -80,7 +81,7 @@
             min-width: 0;
         }
 
-        /* Logout button at the bottom */
+        /* Logout button */
         .sidebar-bottom .logout {
             width: 100%;
             min-height: 44px;
@@ -110,6 +111,49 @@
             font-size: 17px;
         }
 
+        /* Password Show / Hide */
+        .password-field {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-field input {
+            width: 100%;
+            padding-right: 48px !important;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: #8190a9;
+            font-size: 17px;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: .2s ease;
+            padding: 0;
+        }
+
+        .password-toggle:hover {
+            color: #2878ff;
+            background: #eaf3ff;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #2878ff;
+            outline-offset: 2px;
+        }
+
         @media (max-height: 650px) {
             .sidebar {
                 overflow-y: auto;
@@ -126,6 +170,7 @@
 
     <div id="toast" class="toast"></div>
 
+    <!-- Authentication Screen -->
     <section id="authScreen" class="auth-screen">
 
         <div class="auth-art">
@@ -226,6 +271,7 @@
 
                 </div>
 
+                <!-- Login Form -->
                 <form id="loginForm">
 
                     <label for="loginEmail">Email Address</label>
@@ -241,14 +287,28 @@
 
                     <label for="loginPassword">Password</label>
 
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required
-                    >
+                    <div class="password-field">
+
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="loginPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            👁
+                        </button>
+
+                    </div>
 
                     <button type="submit" class="primary-btn full">
                         Sign In
@@ -256,6 +316,7 @@
 
                 </form>
 
+                <!-- Create Account Form -->
                 <form id="setupForm" class="hidden">
 
                     <label for="setupName">Full Name</label>
@@ -284,15 +345,29 @@
                         Create Password
                     </label>
 
-                    <input
-                        type="password"
-                        id="setupPassword"
-                        name="password"
-                        placeholder="Create a strong password"
-                        autocomplete="new-password"
-                        aria-describedby="passwordRules"
-                        required
-                    >
+                    <div class="password-field">
+
+                        <input
+                            type="password"
+                            id="setupPassword"
+                            name="password"
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            aria-describedby="passwordRules"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="setupPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            👁
+                        </button>
+
+                    </div>
 
                     <div class="password-rules" id="passwordRules">
 
@@ -361,6 +436,7 @@
 
     </section>
 
+    <!-- Main Application -->
     <div id="app" class="app hidden">
 
         <aside class="sidebar" id="sidebar">
@@ -533,6 +609,7 @@
 
     </div>
 
+    <!-- Modal -->
     <dialog id="modal" class="modal">
 
         <div class="modal-head">
@@ -562,8 +639,40 @@
 
     </dialog>
 
+    <!-- Existing Application JavaScript -->
     <script src="/app.js"></script>
 
-</body>
+    <!-- Password Show / Hide JavaScript -->
+    <script>
+        document.addEventListener("click", function (event) {
 
+            const toggleButton = event.target.closest(".password-toggle");
+
+            if (!toggleButton) return;
+
+            const inputId = toggleButton.dataset.target;
+            const passwordInput = document.getElementById(inputId);
+
+            if (!passwordInput) return;
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            toggleButton.textContent = isPassword ? "🙈" : "👁";
+
+            toggleButton.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+            toggleButton.setAttribute(
+                "aria-pressed",
+                String(isPassword)
+            );
+
+        });
+    </script>
+
+</body>
 </html>

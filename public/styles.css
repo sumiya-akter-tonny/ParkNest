@@ -2045,3 +2045,48 @@ button:disabled:hover {
 #logoutBtn:active {
     transform: scale(.97);
 }
+
+/* =========================================
+   PARKNEST - PASSWORD SHOW / HIDE
+========================================= */
+
+.password-field {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.password-field input {
+    width: 100%;
+    padding-right: 48px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #8190a9;
+    font-size: 17px;
+    cursor: pointer;
+    border-radius: 7px;
+    transition: .2s ease;
+}
+
+.password-toggle:hover {
+    color: #2878ff;
+    background: #eaf3ff;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #2878ff;
+    outline-offset: 2px;
+}
