@@ -1979,3 +1979,69 @@ button:disabled:hover {
     opacity: 0.55;
     transform: none;
 }
+/* Sidebar layout */
+.sidebar {
+    height: 100vh;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+/* Navigation takes available space */
+.nav {
+    flex: 1;
+}
+
+/* Bottom section */
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    padding-top: 15px;
+    padding-bottom: 5px;
+}
+
+/* User information */
+.user-mini {
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* Logout button at the bottom */
+#logoutBtn {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 12px;
+
+    background: linear-gradient(135deg, #25245f, #4945a5);
+    color: #ffffff;
+
+    font-family: 'Manrope', 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+#logoutBtn:hover {
+    background: linear-gradient(135deg, #4945a5, #25245f);
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(37,36,95,.3);
+}
+
+#logoutBtn:active {
+    transform: scale(.97);
+}

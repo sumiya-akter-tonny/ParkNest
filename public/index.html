@@ -47,6 +47,78 @@
         button {
             font-weight: 700;
         }
+
+        /* Sidebar layout */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .nav {
+            flex: 1;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: 20px;
+        }
+
+        /* User profile */
+        .user-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .user-mini-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Logout button at the bottom */
+        .sidebar-bottom .logout {
+            width: 100%;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 11px 15px;
+            border: 1px solid rgba(220, 80, 80, 0.2);
+            border-radius: 10px;
+            background: rgba(220, 80, 80, 0.08);
+            color: #d94b4b;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-bottom .logout:hover {
+            background: #d94b4b;
+            color: #ffffff;
+            border-color: #d94b4b;
+            transform: translateY(-2px);
+        }
+
+        .sidebar-bottom .logout span:first-child {
+            font-size: 17px;
+        }
+
+        @media (max-height: 650px) {
+            .sidebar {
+                overflow-y: auto;
+            }
+
+            .sidebar-bottom {
+                padding-bottom: 12px;
+            }
+        }
     </style>
 </head>
 
@@ -387,16 +459,17 @@
                         <small id="userRole">Administrator</small>
                     </div>
 
-                    <button
-                        class="logout"
-                        id="logoutBtn"
-                        type="button"
-                        title="Logout"
-                    >
-                        ↗
-                    </button>
-
                 </div>
+
+                <button
+                    class="logout"
+                    id="logoutBtn"
+                    type="button"
+                    title="Logout"
+                >
+                    <span>↗</span>
+                    <span>Logout</span>
+                </button>
 
             </div>
 
