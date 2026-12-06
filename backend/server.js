@@ -1,5 +1,9 @@
 
 
+
+
+
+
 require('dotenv').config();
 
 
@@ -14,6 +18,8 @@ const jwt = require('jsonwebtoken');
 
 const crypto = require('crypto');
 
+const fs = require('fs');
+
 
 
 const db = require('./db');
@@ -26,7 +32,7 @@ const app = express();
 
 
 
-app.use(express.json());
+app.use(express.json({ limit: '4mb' }));
 
 app.use(express.urlencoded({ extended: true }));
 
@@ -37,6 +43,9 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 const PORT = Number(process.env.PORT || 3000);
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev_only_change_me';
+
+const PROFILE_UPLOAD_DIR = path.join(__dirname, '..', 'public', 'uploads', 'profiles');
+fs.mkdirSync(PROFILE_UPLOAD_DIR, { recursive: true });
 
 
 
@@ -471,129 +480,6 @@ app.post('/api/auth/register', asyncHandler(async (req, res) => {
 
 
 
-app.post('/api/auth/register-guard', asyncHandler(async (req, res) => {
-
-          const { name, email, phone, assigned_gate, password } = req.body;
-
-
-
-          if (!name || !email || !phone || !assigned_gate || !password) {
-
-                    return res.status(400).json({
-
-                              error: 'All guard registration fields are required.'
-
-                    });
-
-          }
-
-
-
-          const cleanName = String(name).trim();
-
-          const cleanEmail = String(email).trim().toLowerCase();
-
-          const cleanPhone = String(phone).trim();
-
-          const cleanGate = String(assigned_gate).trim();
-
-          const cleanPassword = String(password);
-
-
-
-          if (!cleanName || !validEmail(cleanEmail)) {
-
-                    return res.status(400).json({
-
-                              error: 'Enter a valid name and email.'
-
-                    });
-
-          }
-
-
-
-          if (!passwordIsValid(cleanPassword)) {
-
-                    return res.status(400).json({
-
-                              error: 'Password must contain at least 8 characters, lowercase, uppercase, number and special character.'
-
-                    });
-
-          }
-
-
-
-          const passwordHash = await bcrypt.hash(cleanPassword, 12);
-
-
-
-          try {
-
-        // SQL explanation: users table-e notun record insert kore.
-                    const [result] = await db.query(
-
-                              `INSERT INTO users
-
-                                        (full_name, email, password_hash, role,
-
-                                            account_status, phone, assigned_gate)
-
-                                  VALUES (?, ?, ?, 'guard', 'pending', ?, ?)`,
-
-                              [
-
-                                        cleanName,
-
-                                        cleanEmail,
-
-                                        passwordHash,
-
-                                        cleanPhone,
-
-                                        cleanGate
-
-                              ]
-
-                    );
-
-
-
-                    res.status(201).json({
-
-                              message: 'Guard application submitted. Wait for admin approval.',
-
-                              application_id: result.insertId
-
-                    });
-
-
-
-          } catch (error) {
-
-                    if (error.code === 'ER_DUP_ENTRY') {
-
-                              return res.status(409).json({
-
-                                        error: 'This email is already registered.'
-
-                              });
-
-                    }
-
-
-
-                    throw error;
-
-          }
-
-}));
-
-
-
-
-
 app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
           const { email, password } = req.body;
@@ -630,8 +516,7 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
                               password_hash,
 
                               role,
-
-                              account_status
+                              profile_picture
 
                         FROM users
 
@@ -667,22 +552,6 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
 
 
-          if (user.role === 'guard' && user.account_status !== 'approved') {
-
-                    return res.status(403).json({
-
-                              error: user.account_status === 'pending'
-
-                                        ? 'Your account is waiting for admin approval.'
-
-                                        : 'Your guard application was rejected.'
-
-                    });
-
-          }
-
-
-
           const token = jwt.sign(
 
                     {
@@ -693,7 +562,8 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
                               email: user.email,
 
-                              role: user.role
+                              role: user.role,
+                              profile_picture: user.profile_picture || null
 
                     },
 
@@ -717,7 +587,8 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
                               email: user.email,
 
-                              role: user.role
+                              role: user.role,
+                              profile_picture: user.profile_picture || null
 
                     }
 
@@ -731,193 +602,169 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
 
 
-app.get('/api/me', auth, (req, res) => {
+app.get('/api/me', auth, asyncHandler(async (req, res) => {
+          const [rows] = await db.query(
+                    `SELECT id, full_name AS name, email, role, profile_picture
+                     FROM users
+                     WHERE id = ?
+                     LIMIT 1`,
+                    [req.user.id]
+          );
+
+          if (!rows.length) {
+                    return res.status(404).json({ error: 'User account not found.' });
+          }
+
+          res.json({ user: rows[0] });
+}));
+
+app.put('/api/me/profile-picture', auth, asyncHandler(async (req, res) => {
+          const imageData = String(req.body.image || '');
+          const match = imageData.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+=*)$/);
+
+          if (!match) {
+                    return res.status(400).json({
+                              error: 'Please select a valid JPG, PNG or WEBP image.'
+                    });
+          }
+
+          const mimeType = match[1];
+          const imageBuffer = Buffer.from(match[2], 'base64');
+
+          if (!imageBuffer.length || imageBuffer.length > 2 * 1024 * 1024) {
+                    return res.status(400).json({
+                              error: 'Image size must be 2 MB or smaller.'
+                    });
+          }
+
+          const validSignature =
+                    (mimeType === 'image/jpeg' && imageBuffer[0] === 0xff && imageBuffer[1] === 0xd8) ||
+                    (mimeType === 'image/png' && imageBuffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+                    (mimeType === 'image/webp' && imageBuffer.toString('ascii', 0, 4) === 'RIFF' && imageBuffer.toString('ascii', 8, 12) === 'WEBP');
+
+          if (!validSignature) {
+                    return res.status(400).json({ error: 'The selected image file is invalid.' });
+          }
+
+          const extension = mimeType === 'image/jpeg' ? 'jpg' : mimeType === 'image/png' ? 'png' : 'webp';
+          const filename = `user-${req.user.id}-${crypto.randomBytes(12).toString('hex')}.${extension}`;
+          const filePath = path.join(PROFILE_UPLOAD_DIR, filename);
+          const profilePicture = `/uploads/profiles/${filename}`;
+
+          const [existingRows] = await db.query(
+                    'SELECT profile_picture FROM users WHERE id = ? LIMIT 1',
+                    [req.user.id]
+          );
+
+          if (!existingRows.length) {
+                    return res.status(404).json({ error: 'User account not found.' });
+          }
+
+          await fs.promises.writeFile(filePath, imageBuffer, { flag: 'wx' });
+
+          try {
+                    await db.query(
+                              'UPDATE users SET profile_picture = ? WHERE id = ?',
+                              [profilePicture, req.user.id]
+                    );
+          } catch (error) {
+                    await fs.promises.unlink(filePath).catch(() => {});
+                    throw error;
+          }
+
+          const oldPicture = existingRows[0].profile_picture;
+          if (oldPicture && oldPicture.startsWith('/uploads/profiles/')) {
+                    const oldFilename = path.basename(oldPicture);
+                    if (oldFilename !== filename) {
+                              await fs.promises.unlink(
+                                        path.join(PROFILE_UPLOAD_DIR, oldFilename)
+                              ).catch(() => {});
+                    }
+          }
 
           res.json({
-
-                    user: req.user
-
+                    message: 'Profile picture updated successfully.',
+                    profile_picture: profilePicture
           });
-
-});
+}));
 
 
 
 app.get(
-
-          '/api/admin/guard-requests',
-
-          auth,
-
-          roles('admin'),
-
-          asyncHandler(async (req, res) => {
-
-        // SQL explanation: database table theke proyojonio data read kore; WHERE/JOIN diye record filter ba related table connect kore.
-                    const [rows] = await db.query(
-
-                              `SELECT
-
-                                        id,
-
-                                        full_name AS name,
-
-                                        email,
-
-                                        phone,
-
-                                        assigned_gate,
-
-                                        account_status
-
-                                  FROM users
-
-                                  WHERE role = 'guard'
-
-                                  AND account_status = 'pending'
-
-                                  ORDER BY id DESC`
-
-                    );
-
-
-
-                    res.json(rows);
-
-          })
-
-);
-
-app.patch(
-
-          '/api/admin/guard-requests/:id',
-
-          auth,
-
-          roles('admin'),
-
-          asyncHandler(async (req, res) => {
-
-                    const guardId = positiveId(req.params.id);
-
-                    const { status } = req.body;
-
-
-
-                    if (!guardId) {
-
-                              return res.status(400).json({
-
-                                        error: 'Invalid guard ID.'
-
-                              });
-
-                    }
-
-
-
-                    if (!['approved', 'rejected'].includes(status)) {
-
-                              return res.status(400).json({
-
-                                        error: 'Status must be approved or rejected.'
-
-                              });
-
-                    }
-
-
-
-        // SQL explanation: users table-er existing record condition onujayi update kore.
-                    const [result] = await db.query(
-
-                              `UPDATE users
-
-                                  SET account_status = ?
-
-                                  WHERE id = ?
-
-                                  AND role = 'guard'
-
-                                  AND account_status = 'pending'`,
-
-                              [status, guardId]
-
-                    );
-
-
-
-                    if (!result.affectedRows) {
-
-                              return res.status(404).json({
-
-                                        error: 'Pending guard application not found.'
-
-                              });
-
-                    }
-
-
-
-                    res.json({
-
-                              message: `Guard application ${status} successfully.`
-
-                    });
-
-          })
-
-);
-
-
-
-app.get(
-
           '/api/admin/guards',
-
           auth,
-
           roles('admin'),
-
           asyncHandler(async (req, res) => {
-
-        // SQL explanation: database table theke proyojonio data read kore; WHERE/JOIN diye record filter ba related table connect kore.
                     const [rows] = await db.query(
-
-                              `SELECT
-
-                                        id,
-
-                                        full_name AS name,
-
-                                        email,
-
-                                        phone,
-
-                                        assigned_gate,
-
-                                        account_status
-
-                                  FROM users
-
-                                  WHERE role = 'guard'
-
-                                  AND account_status = 'approved'
-
-                                  ORDER BY id DESC`
-
+                              `SELECT id, full_name AS name, email, created_at
+                               FROM users
+                               WHERE role = 'guard'
+                               ORDER BY id DESC`
                     );
 
-
-
                     res.json(rows);
-
           })
-
 );
 
+app.post(
+          '/api/admin/guards',
+          auth,
+          roles('admin'),
+          asyncHandler(async (req, res) => {
+                    const { name, email, password } = req.body;
 
+                    const cleanName = String(name || '').trim();
+                    const cleanEmail = String(email || '').trim().toLowerCase();
+                    const cleanPassword = String(password || '');
 
+                    if (!cleanName || !cleanEmail || !cleanPassword) {
+                              return res.status(400).json({
+                                        error: 'Name, email and password are required.'
+                              });
+                    }
+
+                    if (!validEmail(cleanEmail)) {
+                              return res.status(400).json({
+                                        error: 'Enter a valid email address.'
+                              });
+                    }
+
+                    if (!passwordIsValid(cleanPassword)) {
+                              return res.status(400).json({
+                                        error: 'Password must contain at least 8 characters, lowercase, uppercase, number and special character.'
+                              });
+                    }
+
+                    const passwordHash = await bcrypt.hash(cleanPassword, 12);
+
+                    try {
+                              const [result] = await db.query(
+                                        `INSERT INTO users
+                                                  (full_name, email, password_hash, role)
+                                         VALUES (?, ?, ?, 'guard')`,
+                                        [cleanName, cleanEmail, passwordHash]
+                              );
+
+                              res.status(201).json({
+                                        message: 'Guard account created successfully.',
+                                        guard: {
+                                                  id: result.insertId,
+                                                  name: cleanName,
+                                                  email: cleanEmail,
+                                                  role: 'guard'
+                                        }
+                              });
+                    } catch (error) {
+                              if (error.code === 'ER_DUP_ENTRY') {
+                                        return res.status(409).json({
+                                                  error: 'This email is already registered.'
+                                        });
+                              }
+
+                              throw error;
+                    }
+          })
+);
 
 
 app.get('/api/dashboard', auth, asyncHandler(async (req, res) => {
@@ -4407,3 +4254,9 @@ app.listen(PORT, () => {
           console.log(`ParkNest running at http://localhost:${PORT}`);
 
 });
+Context window full
+Start a new chat with an automatic summary of this conversation, or upgrade to continue here with more context available in every chat.
+
+
+
+

@@ -1,4 +1,24 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -80,6 +100,62 @@
             flex: 1;
             min-width: 0;
         }
+
+        .avatar img,
+        .top-avatar img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-picture-editor {
+            display: grid;
+            justify-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            text-align: center;
+            color: #71809a;
+            font-size: 13px;
+        }
+
+        .profile-picture-preview {
+            width: 112px;
+            height: 112px;
+            overflow: hidden;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #eaf1fb;
+            color: #2878ff;
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .profile-preview-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-picture-editor p { margin: 0; }
+
+        .profile-edit-btn {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: #2878ff;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 0 0;
+        }
+
+        .profile-edit-btn:hover { text-decoration: underline; }
 
         /* Logout button */
         .sidebar-bottom .logout {
@@ -538,6 +614,13 @@
                 </div>
 
                 <button
+                    class="profile-edit-btn"
+                    type="button"
+                    onclick="openProfileModal()">
+                    Edit Profile Picture
+                </button>
+
+                <button
                     class="logout"
                     id="logoutBtn"
                     type="button"
@@ -676,3 +759,4 @@
 
 </body>
 </html>
+
