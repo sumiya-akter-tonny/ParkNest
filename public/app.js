@@ -3,6 +3,14 @@
 
 
 
+
+
+
+
+
+
+
+
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
@@ -984,33 +992,54 @@ function renderOwnerBookingPanel() {
 
     if (activeBooking) {
         return `
-            <section class="panel" style="margin-bottom:18px">
-                <h3>My Active Booking</h3>
-                <p>Your parking slot is currently reserved.</p>
-
-                <div class="booking-information">
-                    <p>
-                        <strong>Vehicle:</strong>
-                        ${esc(activeBooking.plate_number || "N/A")}
-                    </p>
-
-                    <p>
-                        <strong>Slot:</strong>
-                        ${esc(activeBooking.slot_code || "N/A")}
-                    </p>
-
-                    <p>
-                        <strong>Zone:</strong>
-                        ${esc(activeBooking.zone || "N/A")}
-                    </p>
-
-                    <p><strong>Status:</strong> Active</p>
+            <section class="panel owner-active-booking" style="margin-bottom:18px">
+                <div class="owner-booking-heading">
+                    <div>
+                        <span class="owner-booking-kicker">YOUR PARKING</span>
+                        <h3>My Active Booking</h3>
+                        <p>Your parking slot is reserved and ready.</p>
+                    </div>
+                    <span class="owner-booking-status">
+                        <span class="owner-status-dot"></span>
+                        Active
+                    </span>
                 </div>
 
-                <button class="btn" type="button"
-                    onclick="releaseOwnerBooking(${Number(activeBooking.id)})">
-                    Release My Slot
-                </button>
+                <div class="owner-slot-highlight">
+                    <div class="owner-slot-icon" aria-hidden="true">P</div>
+                    <div class="owner-slot-copy">
+                        <span>YOUR PARKING SLOT</span>
+                        <strong>${esc(activeBooking.slot_code || "N/A")}</strong>
+                        <small>${esc(activeBooking.zone || "General Zone")}</small>
+                    </div>
+                    <div class="owner-slot-watermark" aria-hidden="true">P</div>
+                </div>
+
+                <div class="owner-booking-details">
+                    <div class="owner-booking-detail">
+                        <span class="owner-detail-icon" aria-hidden="true">▣</span>
+                        <div>
+                            <small>Vehicle Number</small>
+                            <strong>${esc(activeBooking.plate_number || "N/A")}</strong>
+                        </div>
+                    </div>
+                    <div class="owner-booking-detail">
+                        <span class="owner-detail-icon" aria-hidden="true">⌖</span>
+                        <div>
+                            <small>Parking Zone</small>
+                            <strong>${esc(activeBooking.zone || "N/A")}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="owner-booking-footer">
+                    <p>Finished parking? Release your slot so others can use it.</p>
+                    <button class="owner-release-btn" type="button"
+                        onclick="releaseOwnerBooking(${Number(activeBooking.id)})">
+                        <span aria-hidden="true">↗</span>
+                        Release My Slot
+                    </button>
+                </div>
             </section>
         `;
     }
@@ -3410,5 +3439,3 @@ window.releaseOwnerBooking = releaseOwnerBooking;
         showAuth();
     }
 })();
-
-
