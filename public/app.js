@@ -1,4 +1,14 @@
 
+
+
+
+
+
+
+
+
+
+
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
@@ -138,6 +148,334 @@ function toast(message, type = "success") {
     }, 3400);
 }
 
+
+/* =========================================
+   ACCOUNT CREATION WELCOME ANIMATION
+========================================= */
+
+function showAccountWelcomeAnimation(userName = "there") {
+    return new Promise(resolve => {
+        const existing = document.getElementById("accountWelcomeOverlay");
+        if (existing) existing.remove();
+
+        if (!document.getElementById("accountWelcomeAnimationStyles")) {
+            const style = document.createElement("style");
+            style.id = "accountWelcomeAnimationStyles";
+            style.textContent = `
+                #accountWelcomeOverlay {
+                    position: fixed;
+                    inset: 0;
+                    z-index: 99999;
+                    display: grid;
+                    place-items: center;
+                    padding: 20px;
+                    background: rgba(8, 22, 46, .68);
+                    backdrop-filter: blur(10px);
+                    animation: pnBackdropIn .35s ease both;
+                }
+
+                #accountWelcomeOverlay .pn-welcome-card {
+                    position: relative;
+                    isolation: isolate;
+                    width: min(470px, 100%);
+                    overflow: hidden;
+                    padding: 34px 28px 30px;
+                    border: 1px solid rgba(255,255,255,.85);
+                    border-radius: 28px;
+                    background: linear-gradient(160deg, #fff 0%, #f8fbff 100%);
+                    box-shadow: 0 28px 90px rgba(0, 15, 45, .35);
+                    text-align: center;
+                    animation: pnCardEnter .65s cubic-bezier(.18,.85,.25,1.15) both;
+                }
+
+                #accountWelcomeOverlay .pn-card-glow {
+                    position: absolute;
+                    z-index: -1;
+                    width: 290px;
+                    height: 210px;
+                    top: -125px;
+                    left: calc(50% - 145px);
+                    border-radius: 50%;
+                    background: rgba(42, 123, 255, .16);
+                    filter: blur(8px);
+                }
+
+                #accountWelcomeOverlay .pn-scene {
+                    position: relative;
+                    width: 100%;
+                    height: 174px;
+                    margin: 0 auto 20px;
+                    overflow: hidden;
+                    border: 1px solid #e5edfb;
+                    border-radius: 22px;
+                    background:
+                        radial-gradient(circle at 50% 0%, #e8f2ff 0, #f6faff 58%, #fff 100%);
+                }
+
+                #accountWelcomeOverlay .pn-scene-label {
+                    position: absolute;
+                    top: 13px;
+                    left: 0;
+                    right: 0;
+                    color: #7890b4;
+                    font-size: 9px;
+                    font-weight: 800;
+                    letter-spacing: 2.2px;
+                }
+
+                #accountWelcomeOverlay .pn-parking-slot {
+                    position: absolute;
+                    width: 94px;
+                    height: 105px;
+                    left: calc(50% - 47px);
+                    bottom: 9px;
+                    border: 3px solid #9bb9e9;
+                    border-bottom: 0;
+                    border-radius: 9px 9px 0 0;
+                    background: rgba(55, 125, 240, .07);
+                    animation: pnSlotGlow 1.8s ease-in-out infinite;
+                }
+
+                #accountWelcomeOverlay .pn-slot-p {
+                    position: absolute;
+                    top: 8px;
+                    left: 0;
+                    right: 0;
+                    color: #a8c2eb;
+                    font-size: 25px;
+                    font-weight: 900;
+                }
+
+                #accountWelcomeOverlay .pn-car {
+                    position: absolute;
+                    z-index: 2;
+                    width: 76px;
+                    height: 46px;
+                    left: calc(50% - 38px);
+                    bottom: 18px;
+                    filter: drop-shadow(0 8px 7px rgba(23, 78, 160, .2));
+                    animation: pnCarPark 1.35s cubic-bezier(.2,.75,.25,1) .25s both;
+                }
+
+                #accountWelcomeOverlay .pn-car svg {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    overflow: visible;
+                }
+
+                #accountWelcomeOverlay .pn-success-ring {
+                    position: absolute;
+                    z-index: 3;
+                    top: 44px;
+                    right: calc(50% - 79px);
+                    display: grid;
+                    place-items: center;
+                    width: 35px;
+                    height: 35px;
+                    border: 3px solid #fff;
+                    border-radius: 50%;
+                    background: #13a66b;
+                    color: #fff;
+                    font-size: 19px;
+                    font-weight: 900;
+                    box-shadow: 0 5px 16px rgba(19,166,107,.28);
+                    opacity: 0;
+                    transform: scale(.2);
+                    animation: pnSuccessPop .45s cubic-bezier(.2,.8,.2,1.3) 1.45s forwards;
+                }
+
+                #accountWelcomeOverlay .pn-confetti {
+                    position: absolute;
+                    inset: 0;
+                    overflow: hidden;
+                    pointer-events: none;
+                }
+
+                #accountWelcomeOverlay .pn-confetti i {
+                    position: absolute;
+                    top: 42%;
+                    left: 50%;
+                    width: 7px;
+                    height: 11px;
+                    border-radius: 2px;
+                    background: var(--confetti-color);
+                    opacity: 0;
+                    animation: pnConfettiBurst 1.15s ease-out var(--delay) forwards;
+                }
+
+                #accountWelcomeOverlay .pn-confetti i:nth-child(1) { --confetti-color:#2878ff; --x:-145px; --y:-57px; --delay:1.4s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(2) { --confetti-color:#16b98a; --x:132px; --y:-68px; --delay:1.48s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(3) { --confetti-color:#ffbd4a; --x:-112px; --y:22px; --delay:1.52s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(4) { --confetti-color:#8b72ef; --x:118px; --y:30px; --delay:1.58s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(5) { --confetti-color:#ff7e9d; --x:-72px; --y:-83px; --delay:1.62s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(6) { --confetti-color:#2878ff; --x:76px; --y:-91px; --delay:1.68s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(7) { --confetti-color:#16b98a; --x:-155px; --y:-8px; --delay:1.72s; }
+                #accountWelcomeOverlay .pn-confetti i:nth-child(8) { --confetti-color:#ffbd4a; --x:154px; --y:-12px; --delay:1.78s; }
+
+                #accountWelcomeOverlay .pn-welcome-kicker {
+                    margin: 0 0 9px;
+                    color: #2878ff;
+                    font-size: 10px;
+                    font-weight: 900;
+                    letter-spacing: 2.3px;
+                    text-transform: uppercase;
+                    opacity: 0;
+                    animation: pnTextUp .45s ease 1.25s forwards;
+                }
+
+                #accountWelcomeOverlay .pn-welcome-title {
+                    margin: 0;
+                    color: #142746;
+                    font-size: clamp(25px, 6vw, 33px);
+                    font-weight: 850;
+                    line-height: 1.18;
+                    letter-spacing: -.7px;
+                    opacity: 0;
+                    animation: pnTextUp .5s ease 1.38s forwards;
+                }
+
+                #accountWelcomeOverlay .pn-welcome-name {
+                    display: block;
+                    margin-top: 7px;
+                    color: #2878ff;
+                }
+
+                #accountWelcomeOverlay .pn-welcome-message {
+                    max-width: 330px;
+                    margin: 13px auto 0;
+                    color: #71809a;
+                    font-size: 13px;
+                    line-height: 1.65;
+                    opacity: 0;
+                    animation: pnTextUp .5s ease 1.52s forwards;
+                }
+
+                #accountWelcomeOverlay .pn-welcome-progress {
+                    height: 4px;
+                    max-width: 190px;
+                    margin: 23px auto 0;
+                    overflow: hidden;
+                    border-radius: 20px;
+                    background: #e8effa;
+                }
+
+                #accountWelcomeOverlay .pn-welcome-progress span {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    border-radius: inherit;
+                    background: linear-gradient(90deg, #2878ff, #16b98a);
+                    transform: scaleX(0);
+                    transform-origin: left;
+                    animation: pnProgress 3.15s linear both;
+                }
+
+                @keyframes pnBackdropIn { from {opacity:0} to {opacity:1} }
+                @keyframes pnCardEnter {
+                    from {opacity:0; transform:translateY(25px) scale(.94)}
+                    to {opacity:1; transform:translateY(0) scale(1)}
+                }
+                @keyframes pnSlotGlow {
+                    0%,100% { box-shadow:0 0 0 rgba(40,120,255,0) }
+                    50% { box-shadow:0 0 22px rgba(40,120,255,.2) }
+                }
+                @keyframes pnCarPark {
+                    0% { opacity:0; transform:translate(-115px,-20px) rotate(-9deg) scale(.82) }
+                    58% { opacity:1; transform:translate(8px,0) rotate(2deg) scale(1.02) }
+                    78% { transform:translate(-3px,0) rotate(0) scale(1) }
+                    100% { opacity:1; transform:translate(0,0) rotate(0) scale(1) }
+                }
+                @keyframes pnSuccessPop {
+                    0% { opacity:0; transform:scale(.2) rotate(-25deg) }
+                    75% { opacity:1; transform:scale(1.18) rotate(7deg) }
+                    100% { opacity:1; transform:scale(1) rotate(0) }
+                }
+                @keyframes pnConfettiBurst {
+                    0% { opacity:0; transform:translate(0,0) rotate(0) scale(.4) }
+                    15% { opacity:1 }
+                    100% { opacity:0; transform:translate(var(--x),var(--y)) rotate(250deg) scale(1) }
+                }
+                @keyframes pnTextUp {
+                    from { opacity:0; transform:translateY(12px) }
+                    to { opacity:1; transform:translateY(0) }
+                }
+                @keyframes pnProgress { to { transform:scaleX(1) } }
+
+                @media (prefers-reduced-motion: reduce) {
+                    #accountWelcomeOverlay *,
+                    #accountWelcomeOverlay *::before,
+                    #accountWelcomeOverlay *::after {
+                        animation-duration: .01ms !important;
+                        animation-delay: 0ms !important;
+                        animation-iteration-count: 1 !important;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        const overlay = document.createElement("div");
+        overlay.id = "accountWelcomeOverlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-label", "ParkNest account created successfully");
+
+        const safeName = esc(userName || "there");
+
+        overlay.innerHTML = `
+            <div class="pn-welcome-card">
+                <div class="pn-card-glow"></div>
+                <div class="pn-scene" aria-hidden="true">
+                    <div class="pn-scene-label">YOUR PARKING JOURNEY STARTS HERE</div>
+                    <div class="pn-parking-slot"><span class="pn-slot-p">P</span></div>
+                    <div class="pn-car">
+                        <svg viewBox="0 0 120 72" role="img" aria-label="Car parking">
+                            <path d="M18 45 L23 29 Q25 23 34 21 L43 10 Q46 6 53 6 H78 Q85 6 89 13 L98 27 Q105 29 108 37 L110 49 Q110 55 103 55 H17 Q10 55 11 48 L12 42 Q13 38 18 45Z" fill="#2878ff"/>
+                            <path d="M39 24 L48 12 Q50 10 55 10 H76 Q81 10 84 15 L91 26Z" fill="#dff0ff"/>
+                            <path d="M51 12 L44 24 H64 V11 H55 Q52 11 51 12Z" fill="#b9dcff"/>
+                            <path d="M68 11 V24 H88 L81 15 Q79 11 75 11Z" fill="#b9dcff"/>
+                            <path d="M14 39 H108" stroke="#1762d2" stroke-width="3" opacity=".55"/>
+                            <rect x="13" y="40" width="8" height="7" rx="3" fill="#ffe28a"/>
+                            <rect x="101" y="40" width="8" height="7" rx="3" fill="#ff8293"/>
+                            <circle cx="32" cy="54" r="10" fill="#1b2b45"/>
+                            <circle cx="32" cy="54" r="4" fill="#dce7f7"/>
+                            <circle cx="88" cy="54" r="10" fill="#1b2b45"/>
+                            <circle cx="88" cy="54" r="4" fill="#dce7f7"/>
+                        </svg>
+                    </div>
+                    <div class="pn-success-ring">✓</div>
+                    <div class="pn-confetti">
+                        <i></i><i></i><i></i><i></i>
+                        <i></i><i></i><i></i><i></i>
+                    </div>
+                </div>
+
+                <p class="pn-welcome-kicker">ACCOUNT CREATED SUCCESSFULLY</p>
+                <h2 class="pn-welcome-title">
+                    Welcome to ParkNest!
+                    <span class="pn-welcome-name">${safeName}</span>
+                </h2>
+                <p class="pn-welcome-message">
+                    Your account is ready. Sign in and make campus parking simple.
+                </p>
+                <div class="pn-welcome-progress" aria-hidden="true">
+                    <span></span>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        window.setTimeout(() => {
+            overlay.style.animation = "pnBackdropIn .3s ease reverse both";
+            window.setTimeout(() => {
+                overlay.remove();
+                resolve();
+            }, 300);
+        }, 3150);
+    });
+}
 
 /* =========================================
    API CONNECTION
@@ -447,14 +785,14 @@ $("#setupForm")?.addEventListener("submit", async event => {
             body: JSON.stringify(payload)
         });
 
-        toast(
-            result.message ||
-            (
-                role === "guard"
-                    ? "Guard application submitted. Wait for Admin approval."
-                    : "Owner account created successfully."
-            )
-        );
+        if (role === "owner") {
+            await showAccountWelcomeAnimation(name);
+        } else {
+            toast(
+                result.message ||
+                "Guard application submitted. Wait for Admin approval."
+            );
+        }
 
         $("#setupForm").reset();
 
@@ -469,6 +807,10 @@ $("#setupForm")?.addEventListener("submit", async event => {
         if ($("#loginPassword")) {
             $("#loginPassword").value = "";
             $("#loginPassword").focus();
+        }
+
+        if (role === "owner") {
+            toast("Your ParkNest account has been created. Please sign in.");
         }
 
     } catch (error) {
@@ -3286,3 +3628,7 @@ window.releaseOwnerBooking = releaseOwnerBooking;
         showAuth();
     }
 })();
+
+
+
+

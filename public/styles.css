@@ -2090,3 +2090,149 @@ button:disabled:hover {
     outline: 2px solid #2878ff;
     outline-offset: 2px;
 }
+
+/* =========================================
+   PARKNEST - DASHBOARD CARD ANIMATION
+========================================= */
+
+@keyframes dashboardCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dashboard statistics cards */
+.stats-grid .stat-card {
+    opacity: 0;
+    animation: dashboardCardEnter 0.65s ease forwards;
+}
+
+.stats-grid .stat-card:nth-child(1) {
+    animation-delay: 0.08s;
+}
+
+.stats-grid .stat-card:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.stats-grid .stat-card:nth-child(3) {
+    animation-delay: 0.28s;
+}
+
+.stats-grid .stat-card:nth-child(4) {
+    animation-delay: 0.38s;
+}
+
+/* Dashboard panels */
+.dashboard-grid > .panel {
+    opacity: 0;
+    animation: dashboardCardEnter 0.7s ease forwards;
+}
+
+.dashboard-grid > .panel:nth-child(1) {
+    animation-delay: 0.35s;
+}
+
+.dashboard-grid > .panel:nth-child(2) {
+    animation-delay: 0.48s;
+}
+
+/* Smooth card hover */
+.stats-grid .stat-card,
+.dashboard-grid > .panel {
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .stats-grid .stat-card,
+    .dashboard-grid > .panel {
+        opacity: 1;
+        animation: none;
+    }
+}
+/* Fix sidebar hover after animation */
+
+.sidebar .nav-item {
+    animation-fill-mode: backwards;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.sidebar .nav-item:hover {
+    transform: translateX(3px);
+}
+
+/* Keep active menu highlighted */
+.sidebar .nav-item.active {
+    transform: translateX(0);
+}
+/* =========================================
+   PARKNEST - LOGIN & SIGNUP ANIMATION
+========================================= */
+
+@keyframes authFormEnter {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Login and Signup containers */
+.auth-card,
+.login-card,
+.auth-container {
+    animation: authFormEnter 0.65s ease both;
+}
+
+/* Input focus animation */
+.auth-card input,
+.login-card input,
+.auth-container input {
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.auth-card input:focus,
+.login-card input:focus,
+.auth-container input:focus {
+    border-color: #2878ff;
+    box-shadow: 0 0 0 4px rgba(40, 120, 255, 0.12);
+}
+
+/* Button hover */
+.auth-card button,
+.login-card button,
+.auth-container button {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .auth-card,
+    .login-card,
+    .auth-container {
+        animation: none;
+    }
+}
