@@ -471,129 +471,6 @@ app.post('/api/auth/register', asyncHandler(async (req, res) => {
 
 
 
-app.post('/api/auth/register-guard', asyncHandler(async (req, res) => {
-
-          const { name, email, phone, assigned_gate, password } = req.body;
-
-
-
-          if (!name || !email || !phone || !assigned_gate || !password) {
-
-                    return res.status(400).json({
-
-                              error: 'All guard registration fields are required.'
-
-                    });
-
-          }
-
-
-
-          const cleanName = String(name).trim();
-
-          const cleanEmail = String(email).trim().toLowerCase();
-
-          const cleanPhone = String(phone).trim();
-
-          const cleanGate = String(assigned_gate).trim();
-
-          const cleanPassword = String(password);
-
-
-
-          if (!cleanName || !validEmail(cleanEmail)) {
-
-                    return res.status(400).json({
-
-                              error: 'Enter a valid name and email.'
-
-                    });
-
-          }
-
-
-
-          if (!passwordIsValid(cleanPassword)) {
-
-                    return res.status(400).json({
-
-                              error: 'Password must contain at least 8 characters, lowercase, uppercase, number and special character.'
-
-                    });
-
-          }
-
-
-
-          const passwordHash = await bcrypt.hash(cleanPassword, 12);
-
-
-
-          try {
-
-        // SQL explanation: users table-e notun record insert kore.
-                    const [result] = await db.query(
-
-                              `INSERT INTO users
-
-                                        (full_name, email, password_hash, role,
-
-                                            account_status, phone, assigned_gate)
-
-                                  VALUES (?, ?, ?, 'guard', 'pending', ?, ?)`,
-
-                              [
-
-                                        cleanName,
-
-                                        cleanEmail,
-
-                                        passwordHash,
-
-                                        cleanPhone,
-
-                                        cleanGate
-
-                              ]
-
-                    );
-
-
-
-                    res.status(201).json({
-
-                              message: 'Guard application submitted. Wait for admin approval.',
-
-                              application_id: result.insertId
-
-                    });
-
-
-
-          } catch (error) {
-
-                    if (error.code === 'ER_DUP_ENTRY') {
-
-                              return res.status(409).json({
-
-                                        error: 'This email is already registered.'
-
-                              });
-
-                    }
-
-
-
-                    throw error;
-
-          }
-
-}));
-
-
-
-
-
 app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
           const { email, password } = req.body;
@@ -629,9 +506,7 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
                               password_hash,
 
-                              role,
-
-                              account_status
+                              role
 
                         FROM users
 
@@ -664,22 +539,6 @@ app.post('/api/auth/login', asyncHandler(async (req, res) => {
 
 
           const user = users[0];
-
-
-
-          if (user.role === 'guard' && user.account_status !== 'approved') {
-
-                    return res.status(403).json({
-
-                              error: user.account_status === 'pending'
-
-                                        ? 'Your account is waiting for admin approval.'
-
-                                        : 'Your guard application was rejected.'
-
-                    });
-
-          }
 
 
 
@@ -744,180 +603,80 @@ app.get('/api/me', auth, (req, res) => {
 
 
 app.get(
-
-          '/api/admin/guard-requests',
-
-          auth,
-
-          roles('admin'),
-
-          asyncHandler(async (req, res) => {
-
-        // SQL explanation: database table theke proyojonio data read kore; WHERE/JOIN diye record filter ba related table connect kore.
-                    const [rows] = await db.query(
-
-                              `SELECT
-
-                                        id,
-
-                                        full_name AS name,
-
-                                        email,
-
-                                        phone,
-
-                                        assigned_gate,
-
-                                        account_status
-
-                                  FROM users
-
-                                  WHERE role = 'guard'
-
-                                  AND account_status = 'pending'
-
-                                  ORDER BY id DESC`
-
-                    );
-
-
-
-                    res.json(rows);
-
-          })
-
-);
-
-app.patch(
-
-          '/api/admin/guard-requests/:id',
-
-          auth,
-
-          roles('admin'),
-
-          asyncHandler(async (req, res) => {
-
-                    const guardId = positiveId(req.params.id);
-
-                    const { status } = req.body;
-
-
-
-                    if (!guardId) {
-
-                              return res.status(400).json({
-
-                                        error: 'Invalid guard ID.'
-
-                              });
-
-                    }
-
-
-
-                    if (!['approved', 'rejected'].includes(status)) {
-
-                              return res.status(400).json({
-
-                                        error: 'Status must be approved or rejected.'
-
-                              });
-
-                    }
-
-
-
-        // SQL explanation: users table-er existing record condition onujayi update kore.
-                    const [result] = await db.query(
-
-                              `UPDATE users
-
-                                  SET account_status = ?
-
-                                  WHERE id = ?
-
-                                  AND role = 'guard'
-
-                                  AND account_status = 'pending'`,
-
-                              [status, guardId]
-
-                    );
-
-
-
-                    if (!result.affectedRows) {
-
-                              return res.status(404).json({
-
-                                        error: 'Pending guard application not found.'
-
-                              });
-
-                    }
-
-
-
-                    res.json({
-
-                              message: `Guard application ${status} successfully.`
-
-                    });
-
-          })
-
-);
-
-
-
-app.get(
-
           '/api/admin/guards',
-
           auth,
-
           roles('admin'),
-
           asyncHandler(async (req, res) => {
-
-        // SQL explanation: database table theke proyojonio data read kore; WHERE/JOIN diye record filter ba related table connect kore.
                     const [rows] = await db.query(
-
-                              `SELECT
-
-                                        id,
-
-                                        full_name AS name,
-
-                                        email,
-
-                                        phone,
-
-                                        assigned_gate,
-
-                                        account_status
-
-                                  FROM users
-
-                                  WHERE role = 'guard'
-
-                                  AND account_status = 'approved'
-
-                                  ORDER BY id DESC`
-
+                              `SELECT id, full_name AS name, email, created_at
+                               FROM users
+                               WHERE role = 'guard'
+                               ORDER BY id DESC`
                     );
 
-
-
                     res.json(rows);
-
           })
-
 );
 
+app.post(
+          '/api/admin/guards',
+          auth,
+          roles('admin'),
+          asyncHandler(async (req, res) => {
+                    const { name, email, password } = req.body;
 
+                    const cleanName = String(name || '').trim();
+                    const cleanEmail = String(email || '').trim().toLowerCase();
+                    const cleanPassword = String(password || '');
 
+                    if (!cleanName || !cleanEmail || !cleanPassword) {
+                              return res.status(400).json({
+                                        error: 'Name, email and password are required.'
+                              });
+                    }
+
+                    if (!validEmail(cleanEmail)) {
+                              return res.status(400).json({
+                                        error: 'Enter a valid email address.'
+                              });
+                    }
+
+                    if (!passwordIsValid(cleanPassword)) {
+                              return res.status(400).json({
+                                        error: 'Password must contain at least 8 characters, lowercase, uppercase, number and special character.'
+                              });
+                    }
+
+                    const passwordHash = await bcrypt.hash(cleanPassword, 12);
+
+                    try {
+                              const [result] = await db.query(
+                                        `INSERT INTO users
+                                                  (full_name, email, password_hash, role)
+                                         VALUES (?, ?, ?, 'guard')`,
+                                        [cleanName, cleanEmail, passwordHash]
+                              );
+
+                              res.status(201).json({
+                                        message: 'Guard account created successfully.',
+                                        guard: {
+                                                  id: result.insertId,
+                                                  name: cleanName,
+                                                  email: cleanEmail,
+                                                  role: 'guard'
+                                        }
+                              });
+                    } catch (error) {
+                              if (error.code === 'ER_DUP_ENTRY') {
+                                        return res.status(409).json({
+                                                  error: 'This email is already registered.'
+                                        });
+                              }
+
+                              throw error;
+                    }
+          })
+);
 
 
 app.get('/api/dashboard', auth, asyncHandler(async (req, res) => {
