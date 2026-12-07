@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17294b">
+
+    <title>ParkNest | Smart Campus Parking</title>
+    <meta name="description" content="ParkNest smart campus parking management system.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="/styles.css">
+
+    <style>
+        * {
+            font-family: "Plus Jakarta Sans", sans-serif !important;
+        }
+
+        body {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-weight: 400;
+            letter-spacing: -0.2px;
+        }
+
+        h1, h2, h3, h4, h5, h6,
+        .brand, .auth-heading, .nav-item {
+            font-family: "Plus Jakarta Sans", sans-serif !important;
+            letter-spacing: -0.5px;
+        }
+
+        input, select, textarea, button {
+            font-family: "Plus Jakarta Sans", sans-serif !important;
+        }
+
+        input, select, textarea {
+            font-weight: 500;
+        }
+
+        button {
+            font-weight: 700;
+        }
+
+        /* Sidebar layout */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .nav {
+            flex: 1;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: 20px;
+        }
+
+        /* User profile */
+        .user-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .user-mini-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Logout button */
+        .sidebar-bottom .logout {
+            width: 100%;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 11px 15px;
+            border: 1px solid rgba(220, 80, 80, 0.2);
+            border-radius: 10px;
+            background: rgba(220, 80, 80, 0.08);
+            color: #d94b4b;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-bottom .logout:hover {
+            background: #d94b4b;
+            color: #ffffff;
+            border-color: #d94b4b;
+            transform: translateY(-2px);
+        }
+
+        .sidebar-bottom .logout span:first-child {
+            font-size: 17px;
+        }
+
+        /* Password Show / Hide */
+        .password-field {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-field input {
+            width: 100%;
+            padding-right: 48px !important;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: #8190a9;
+            font-size: 17px;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: .2s ease;
+            padding: 0;
+        }
+
+        .password-toggle:hover {
+            color: #2878ff;
+            background: #eaf3ff;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #2878ff;
+            outline-offset: 2px;
+        }
+
+        @media (max-height: 650px) {
+            .sidebar {
+                overflow-y: auto;
+            }
+
+            .sidebar-bottom {
+                padding-bottom: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Authentication Screen -->
+    <section id="authScreen" class="auth-screen">
+
+        <div class="auth-art">
+
+            <div class="brand brand-light">
+                <img
+                    src="/images/parknest-logo.png"
+                    alt="ParkNest Logo"
+                    class="brand-logo"
+                >
+
+                <span>Park<span>Nest</span></span>
+            </div>
+
+            <div class="auth-message">
+
+                <div class="eyebrow">
+                    <span class="live-dot"></span>
+                    SMART CAMPUS PARKING
+                </div>
+
+                <h1>
+                    Parking made
+                    <span>simple.</span>
+                </h1>
+
+                <p>
+                    A smarter way to manage campus parking.
+                    Find available spaces, manage vehicles
+                    and enjoy a seamless parking experience.
+                </p>
+
+            </div>
+
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+
+            <div class="parking-illustration">
+                <div class="road-line"></div>
+                <div class="mini-car">🚙</div>
+                <div class="pin pin-a">P</div>
+                <div class="pin pin-b">P</div>
+                <div class="pin pin-c">P</div>
+            </div>
+
+            <div class="auth-stat-row">
+
+                <div>
+                    <h3>Smart</h3>
+                    <p>Parking System</p>
+                </div>
+
+                <div>
+                    <h3>Easy</h3>
+                    <p>Management</p>
+                </div>
+
+                <div>
+                    <h3>Fast</h3>
+                    <p>Experience</p>
+                </div>
+
+            </div>
+
+            <div class="auth-footer">
+                © 2026 ParkNest. All rights reserved.
+            </div>
+
+        </div>
+
+        <div class="auth-panel">
+
+            <div class="mobile-brand brand">
+
+                <img
+                    src="/images/parknest-logo.png"
+                    alt="ParkNest Logo"
+                    class="brand-logo"
+                >
+
+                <span>Park<span>Nest</span></span>
+
+            </div>
+
+            <div class="auth-card">
+
+                <div class="auth-heading">
+
+                    <div class="section-kicker">
+                        WELCOME TO PARKNEST
+                    </div>
+
+                    <h2 id="authTitle">Welcome back!</h2>
+
+                    <p id="authSubtitle">
+                        Sign in to access your parking dashboard.
+                    </p>
+
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm">
+
+                    <label for="loginEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <label for="loginPassword">Password</label>
+
+                    <div class="password-field">
+
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="loginPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+                    <button type="submit" class="primary-btn full">
+                        Sign In
+                    </button>
+
+                </form>
+
+                <!-- Create Account Form -->
+                <form id="setupForm" class="hidden">
+
+                    <label for="setupName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="setupName"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+
+                    <label for="setupEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="setupEmail"
+                        name="email"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="setupPassword">
+                        Create Password
+                    </label>
+
+                    <div class="password-field">
+
+                        <input
+                            type="password"
+                            id="setupPassword"
+                            name="password"
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            aria-describedby="passwordRules"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="setupPassword"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            👁
+                        </button>
+
+                    </div>
+
+                    <div class="password-rules" id="passwordRules">
+
+                        <div class="password-rules-title">
+                            Password must contain:
+                        </div>
+
+                        <p id="ruleLength" class="password-rule">
+                            ○ At least 8 characters
+                        </p>
+
+                        <p id="ruleLower" class="password-rule">
+                            ○ One lowercase letter (a-z)
+                        </p>
+
+                        <p id="ruleUpper" class="password-rule">
+                            ○ One uppercase letter (A-Z)
+                        </p>
+
+                        <p id="ruleNumber" class="password-rule">
+                            ○ One number (0-9)
+                        </p>
+
+                        <p id="ruleSpecial" class="password-rule">
+                            ○ One special character (@#$!)
+                        </p>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="createAccountBtn"
+                        class="primary-btn full"
+                    >
+                        Create Account
+                    </button>
+
+                </form>
+
+                <div class="auth-switch">
+
+                    <span id="switchText">
+                        Don't have an account?
+                    </span>
+
+                    <button
+                        type="button"
+                        id="switchAuth"
+                    >
+                        Create Account
+                    </button>
+
+                </div>
+
+                <div class="security-note">
+                    🔒 Secure campus parking management
+                </div>
+
+            </div>
+
+            <div class="auth-panel-foot">
+                ParkNest — Your Space, Your Convenience.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Main Application -->
+    <div id="app" class="app hidden">
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="brand">
+
+                <img
+                    src="/images/parknest-logo.png"
+                    alt="ParkNest Logo"
+                    class="brand-logo"
+                >
+
+                <span>Park<span>Nest</span></span>
+
+            </div>
+
+            <nav class="nav">
+
+                <div class="nav-label">MAIN MENU</div>
+
+                <button class="nav-item active" data-page="overview">
+                    <span class="nav-icon">▦</span>
+                    <span>Overview</span>
+                </button>
+
+                <button class="nav-item" data-page="parking">
+                    <span class="nav-icon">🅿</span>
+                    <span>Parking Slots</span>
+                    <span class="nav-pill" id="navOccupied">0</span>
+                </button>
+
+                <button class="nav-item" data-page="vehicles">
+                    <span class="nav-icon">🚗</span>
+                    <span>Vehicles</span>
+                </button>
+
+                <button class="nav-item" data-page="sessions">
+                    <span class="nav-icon">◷</span>
+                    <span>Parking Sessions</span>
+                </button>
+
+                <div class="nav-label">MANAGEMENT</div>
+
+                <button class="nav-item" data-page="violations">
+                    <span class="nav-icon">⚑</span>
+                    <span>Violations</span>
+                </button>
+
+                <button class="nav-item" data-page="reports">
+                    <span class="nav-icon">▤</span>
+                    <span>Reports</span>
+                </button>
+
+                <button
+                    class="nav-item admin-only hidden"
+                    data-page="guards"
+                >
+                    <span class="nav-icon">♙</span>
+                    <span>Guard Accounts</span>
+                </button>
+
+                <button
+                    class="nav-item admin-only hidden"
+                    data-page="zone-management"
+                >
+                    <span class="nav-icon">▦</span>
+                    <span>Zone & Slot Management</span>
+                </button>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <div class="help-card">
+
+                    <div class="help-icon">✦</div>
+
+                    <h4>Need Help?</h4>
+
+                    <p>
+                        Get support with your parking management.
+                    </p>
+
+                    <button id="helpBtn" type="button">
+                        Get Support →
+                    </button>
+
+                </div>
+
+                <div class="user-mini">
+
+                    <div class="avatar" id="userAvatar">U</div>
+
+                    <div class="user-mini-text">
+                        <strong id="userName">User Name</strong>
+                        <small id="userRole">Administrator</small>
+                    </div>
+
+                </div>
+
+                <button
+                    class="logout"
+                    id="logoutBtn"
+                    type="button"
+                    title="Logout"
+                >
+                    <span>↗</span>
+                    <span>Logout</span>
+                </button>
+
+            </div>
+
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div class="top-left">
+
+                    <button
+                        id="menuBtn"
+                        class="menu-btn"
+                        type="button"
+                        aria-label="Open menu"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+
+                        <div class="breadcrumb">
+                            ParkNest /
+                            <span id="breadcrumbPage">Overview</span>
+                        </div>
+
+                        <h2 id="pageTitle">Overview</h2>
+
+                    </div>
+
+                </div>
+
+                <div class="top-actions">
+
+                    <div class="date-chip">
+                        <span>▦</span>
+                        <span id="todayDate">Today</span>
+                    </div>
+
+                    <div class="top-avatar" id="topAvatar">U</div>
+
+                </div>
+
+            </header>
+
+            <section class="content" id="pageContent">
+
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading ParkNest...</p>
+                </div>
+
+            </section>
+
+            <footer class="app-footer">
+                © 2026 ParkNest. Smart Campus Parking Management System.
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- Modal -->
+    <dialog id="modal" class="modal">
+
+        <div class="modal-head">
+
+            <div>
+
+                <div id="modalEyebrow" class="section-kicker">
+                    PARKNEST
+                </div>
+
+                <h2 id="modalTitle">Details</h2>
+
+            </div>
+
+            <button
+                id="closeModal"
+                class="modal-close"
+                type="button"
+                aria-label="Close modal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div id="modalBody" class="modal-body"></div>
+
+    </dialog>
+
+    <!-- Existing Application JavaScript -->
+    <script src="/app.js"></script>
+
+    <!-- Password Show / Hide JavaScript -->
+    <script>
+        document.addEventListener("click", function (event) {
+
+            const toggleButton = event.target.closest(".password-toggle");
+
+            if (!toggleButton) return;
+
+            const inputId = toggleButton.dataset.target;
+            const passwordInput = document.getElementById(inputId);
+
+            if (!passwordInput) return;
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            toggleButton.textContent = isPassword ? "🙈" : "👁";
+
+            toggleButton.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+            toggleButton.setAttribute(
+                "aria-pressed",
+                String(isPassword)
+            );
+
+        });
+    </script>
+
+</body>
+</html>
